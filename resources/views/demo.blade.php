@@ -81,6 +81,43 @@
             line-height: 1.1;
         }
 
+        .top-actions {
+            display: grid;
+            gap: 14px;
+            justify-items: end;
+        }
+
+        .language-toggle {
+            display: inline-grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            min-width: 148px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            padding: 4px;
+        }
+
+        .language-button {
+            min-height: 34px;
+            border-radius: 6px;
+            color: var(--muted);
+            background: transparent;
+            padding: 0 10px;
+            font-size: .86rem;
+        }
+
+        .language-button:hover {
+            color: var(--ink);
+            background: #f0f4f1;
+            transform: none;
+        }
+
+        .language-button.active {
+            color: #fff;
+            background: var(--accent);
+        }
+
         .workspace {
             display: grid;
             grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
@@ -351,6 +388,10 @@
                 min-width: 0;
                 text-align: left;
             }
+
+            .top-actions {
+                justify-items: start;
+            }
         }
 
         @media (max-width: 560px) {
@@ -379,57 +420,63 @@
     <main class="shell">
         <section class="topbar" aria-labelledby="page-title">
             <div>
-                <h1 id="page-title">Batch Quantity Adjustments</h1>
-                <p class="subtitle">Correct counted warehouse quantities with predefined reasons and an auditable adjustment record.</p>
+                <h1 id="page-title" data-i18n="title">Batch Quantity Adjustments</h1>
+                <p class="subtitle" data-i18n="subtitle">Correct counted warehouse quantities with predefined reasons and an auditable adjustment record.</p>
             </div>
-            <div class="status" aria-live="polite">
-                <strong id="batch-count">0</strong>
-                seeded batches
+            <div class="top-actions">
+                <div class="status" aria-live="polite">
+                    <strong id="batch-count">0</strong>
+                    <span data-i18n="seededBatches">seeded batches</span>
+                </div>
+                <div class="language-toggle" aria-label="Language">
+                    <button class="language-button" type="button" data-language="zh">中文</button>
+                    <button class="language-button" type="button" data-language="en">EN</button>
+                </div>
             </div>
         </section>
 
         <section class="workspace">
             <div class="panel">
                 <div class="panel-header">
-                    <h2 class="panel-title">Current batches</h2>
+                    <h2 class="panel-title" data-i18n="currentBatches">Current batches</h2>
                     <span class="panel-meta" id="refresh-state">Loading</span>
                 </div>
                 <div id="batch-list" class="batch-list">
-                    <div class="loading">Loading batches</div>
+                    <div class="loading" data-i18n="loadingBatches">Loading batches</div>
                 </div>
             </div>
 
             <div class="panel">
                 <div class="panel-header">
-                    <h2 class="panel-title">Create adjustment</h2>
-                    <span class="panel-meta">API demo</span>
+                    <h2 class="panel-title" data-i18n="createAdjustment">Create adjustment</h2>
+                    <span class="panel-meta" data-i18n="apiDemo">API demo</span>
                 </div>
 
                 <form id="adjustment-form">
                     <label>
-                        Batch
+                        <span data-i18n="batch">Batch</span>
                         <select id="batch-id" name="batch_id" required></select>
                     </label>
 
                     <div class="form-grid">
                         <label>
-                            New quantity
+                            <span data-i18n="newQuantity">New quantity</span>
                             <input id="new-quantity" name="new_quantity" type="number" min="0" step="1" required>
                         </label>
 
                         <label>
-                            Reason
+                            <span data-i18n="reason">Reason</span>
                             <select id="reason-id" name="adjustment_reason_id" required></select>
                         </label>
                     </div>
 
                     <label>
-                        Note
-                        <textarea id="note" name="note" maxlength="1000" placeholder="Cycle count found eight fewer units."></textarea>
+                        <span data-i18n="note">Note</span>
+                        <textarea id="note" name="note" maxlength="1000" placeholder="Cycle count found eight fewer units." data-i18n-placeholder="notePlaceholder"></textarea>
                     </label>
 
                     <div class="button-row">
-                        <button id="submit-button" type="submit">Save adjustment</button>
+                        <button id="submit-button" type="submit" data-i18n="saveAdjustment">Save adjustment</button>
                         <div id="message" class="message" role="status"></div>
                     </div>
                 </form>
@@ -437,15 +484,15 @@
                 <div id="result" class="result" aria-live="polite">
                     <div class="result-grid">
                         <div class="metric">
-                            <span>Old</span>
+                            <span data-i18n="old">Old</span>
                             <strong id="old-quantity">0</strong>
                         </div>
                         <div class="metric">
-                            <span>New</span>
+                            <span data-i18n="new">New</span>
                             <strong id="saved-new-quantity">0</strong>
                         </div>
                         <div class="metric">
-                            <span>Diff</span>
+                            <span data-i18n="diff">Diff</span>
                             <strong id="quantity-difference">0</strong>
                         </div>
                     </div>
@@ -456,7 +503,7 @@
 
         <section class="panel" style="margin-top: 28px;">
             <div class="panel-header">
-                <h2 class="panel-title">Active reasons</h2>
+                <h2 class="panel-title" data-i18n="activeReasons">Active reasons</h2>
                 <span class="panel-meta" id="reason-count">0 available</span>
             </div>
             <div id="reason-list" class="reasons"></div>
@@ -464,9 +511,85 @@
     </main>
 
     <script>
+        const translations = {
+            zh: {
+                title: '批次数量调整',
+                subtitle: '使用预定义原因修正仓库实盘数量，并保留可追溯的调整记录。',
+                seededBatches: '个演示批次',
+                currentBatches: '当前批次',
+                loading: '加载中',
+                loadingBatches: '正在加载批次',
+                live: '实时',
+                createAdjustment: '创建调整',
+                apiDemo: 'API 演示',
+                batch: '批次',
+                newQuantity: '新数量',
+                reason: '原因',
+                note: '备注',
+                notePlaceholder: '盘点发现少了 8 件。',
+                saveAdjustment: '保存调整',
+                old: '原数量',
+                new: '新数量',
+                diff: '差值',
+                activeReasons: '可用原因',
+                available: '个可用',
+                units: '件',
+                saving: '保存中',
+                saved: '已保存',
+                requestFailed: '请求失败',
+                loadError: '加载失败',
+                updatedFor: '{batch} 已按「{reason}」完成调整。',
+                languageLabel: '语言',
+                reasons: {
+                    physical_count: '实盘修正',
+                    damaged_items: '商品损坏',
+                    missing_items: '商品缺失',
+                    data_entry_correction: '录入修正',
+                },
+            },
+            en: {
+                title: 'Batch Quantity Adjustments',
+                subtitle: 'Correct counted warehouse quantities with predefined reasons and an auditable adjustment record.',
+                seededBatches: 'seeded batches',
+                currentBatches: 'Current batches',
+                loading: 'Loading',
+                loadingBatches: 'Loading batches',
+                live: 'Live',
+                createAdjustment: 'Create adjustment',
+                apiDemo: 'API demo',
+                batch: 'Batch',
+                newQuantity: 'New quantity',
+                reason: 'Reason',
+                note: 'Note',
+                notePlaceholder: 'Cycle count found eight fewer units.',
+                saveAdjustment: 'Save adjustment',
+                old: 'Old',
+                new: 'New',
+                diff: 'Diff',
+                activeReasons: 'Active reasons',
+                available: 'available',
+                units: 'units',
+                saving: 'Saving',
+                saved: 'Saved',
+                requestFailed: 'Request failed',
+                loadError: 'Error',
+                updatedFor: '{batch} updated for {reason}.',
+                languageLabel: 'Language',
+                reasons: {
+                    physical_count: 'Physical count correction',
+                    damaged_items: 'Damaged items',
+                    missing_items: 'Missing items',
+                    data_entry_correction: 'Data entry correction',
+                },
+            },
+        };
+
         const state = {
             batches: [],
             reasons: [],
+            language: localStorage.getItem('demoLanguage') || 'zh',
+            refreshState: 'loading',
+            lastAdjustment: null,
         };
 
         const elements = {
@@ -487,7 +610,50 @@
             savedNewQuantity: document.querySelector('#saved-new-quantity'),
             quantityDifference: document.querySelector('#quantity-difference'),
             resultCopy: document.querySelector('#result-copy'),
+            languageToggle: document.querySelector('.language-toggle'),
+            languageButtons: document.querySelectorAll('[data-language]'),
         };
+
+        function t(key) {
+            return translations[state.language][key] || translations.en[key] || key;
+        }
+
+        function reasonName(reason) {
+            return translations[state.language].reasons[reason.code] || reason.name;
+        }
+
+        function setRefreshState(value) {
+            state.refreshState = value;
+            elements.refreshState.textContent = t(value);
+        }
+
+        function applyTranslations() {
+            document.documentElement.lang = state.language === 'zh' ? 'zh-CN' : 'en';
+            document.title = t('title');
+            elements.languageToggle.setAttribute('aria-label', t('languageLabel'));
+
+            document.querySelectorAll('[data-i18n]').forEach((node) => {
+                node.textContent = t(node.dataset.i18n);
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
+                node.setAttribute('placeholder', t(node.dataset.i18nPlaceholder));
+            });
+
+            elements.languageButtons.forEach((button) => {
+                const isActive = button.dataset.language === state.language;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-pressed', String(isActive));
+            });
+
+            setRefreshState(state.refreshState);
+            renderBatches();
+            renderReasons();
+
+            if (state.lastAdjustment) {
+                renderResult(state.lastAdjustment);
+            }
+        }
 
         async function getJson(url, options = {}) {
             const response = await fetch(url, {
@@ -502,7 +668,7 @@
 
             if (!response.ok) {
                 const firstError = payload.errors ? Object.values(payload.errors).flat()[0] : null;
-                throw new Error(firstError || payload.message || 'Request failed');
+                throw new Error(firstError || payload.message || t('requestFailed'));
             }
 
             return payload.data;
@@ -524,21 +690,33 @@
                     </div>
                     <div class="qty">
                         <strong>${batch.quantity}</strong>
-                        <span>units</span>
+                        <span>${t('units')}</span>
                     </div>
                 </article>
             `).join('');
         }
 
         function renderReasons() {
-            elements.reasonCount.textContent = `${state.reasons.length} available`;
+            elements.reasonCount.textContent = `${state.reasons.length} ${t('available')}`;
             elements.reasonSelect.innerHTML = state.reasons.map((reason) => `
-                <option value="${reason.id}">${reason.name}</option>
+                <option value="${reason.id}">${reasonName(reason)}</option>
             `).join('');
 
             elements.reasonList.innerHTML = state.reasons.map((reason) => `
-                <span class="reason">${reason.name}</span>
+                <span class="reason">${reasonName(reason)}</span>
             `).join('');
+        }
+
+        function renderResult(adjustment) {
+            const translatedReason = reasonName(adjustment.reason);
+
+            elements.oldQuantity.textContent = adjustment.old_quantity;
+            elements.savedNewQuantity.textContent = adjustment.new_quantity;
+            elements.quantityDifference.textContent = adjustment.quantity_difference;
+            elements.resultCopy.textContent = t('updatedFor')
+                .replace('{batch}', adjustment.batch.batch_number)
+                .replace('{reason}', translatedReason);
+            elements.result.classList.add('visible');
         }
 
         function syncSelectedQuantity() {
@@ -547,7 +725,7 @@
         }
 
         async function loadDemoData() {
-            elements.refreshState.textContent = 'Loading';
+            setRefreshState('loading');
             const [batches, reasons] = await Promise.all([
                 getJson('/api/batches'),
                 getJson('/api/adjustment-reasons'),
@@ -559,17 +737,25 @@
             renderBatches();
             renderReasons();
             syncSelectedQuantity();
-            elements.refreshState.textContent = 'Live';
+            setRefreshState('live');
         }
 
         elements.batchSelect.addEventListener('change', syncSelectedQuantity);
+
+        elements.languageButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                state.language = button.dataset.language;
+                localStorage.setItem('demoLanguage', state.language);
+                applyTranslations();
+            });
+        });
 
         elements.form.addEventListener('submit', async (event) => {
             event.preventDefault();
 
             elements.submitButton.disabled = true;
             elements.message.className = 'message';
-            elements.message.textContent = 'Saving';
+            elements.message.textContent = t('saving');
 
             try {
                 const adjustment = await getJson('/api/inventory-adjustments', {
@@ -583,12 +769,9 @@
                 });
 
                 elements.message.className = 'message ok';
-                elements.message.textContent = 'Saved';
-                elements.oldQuantity.textContent = adjustment.old_quantity;
-                elements.savedNewQuantity.textContent = adjustment.new_quantity;
-                elements.quantityDifference.textContent = adjustment.quantity_difference;
-                elements.resultCopy.textContent = `${adjustment.batch.batch_number} updated for ${adjustment.reason.name}.`;
-                elements.result.classList.add('visible');
+                elements.message.textContent = t('saved');
+                state.lastAdjustment = adjustment;
+                renderResult(adjustment);
 
                 await loadDemoData();
             } catch (error) {
@@ -599,8 +782,10 @@
             }
         });
 
+        applyTranslations();
+
         loadDemoData().catch((error) => {
-            elements.refreshState.textContent = 'Error';
+            setRefreshState('loadError');
             elements.batchList.innerHTML = `<div class="loading">${error.message}</div>`;
         });
     </script>
