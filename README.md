@@ -2,6 +2,8 @@
 
 Small standalone Laravel API demo for correcting warehouse batch quantities with predefined adjustment reasons.
 
+中文说明文档: [README.zh-CN.md](README.zh-CN.md)
+
 ## What It Does
 
 - Seeds demo warehouses, products, batches, and adjustment reasons.
